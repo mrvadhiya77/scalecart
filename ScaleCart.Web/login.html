@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - ScaleCart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/lib/bootstrap-icons/font/bootstrap-icons.min.css?v=9kPW_n5nn53j4WMRYAxe9c1rCY96Oogo_MKSVdKzPmI" />
+    <link rel="stylesheet" href="/css/site.css?v=Mn06rtTzoZbD6rAADXbbsJd0fZthTIIQHvim3-eAmjw" />
+</head>
+<body class="auth-layout-body">
+    <header class="auth-layout-header">
+        <nav class="navbar navbar-expand-md store-navbar">
+            <div class="container flex-wrap flex-md-nowrap justify-content-between align-items-center gap-2">
+                <a class="navbar-brand mb-0" href="/">Scale<span>Cart</span></a>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-end w-100 w-md-auto">
+                    <a class="nav-link small py-2" href="/Account/Login">Store login</a>
+                    <a class="nav-link small py-2" href="/Admin/Account/Login">Admin</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        
+        
+<div class="auth-card">
+    <div class="auth-card__brand">
+        <span class="auth-card__logo">Scale<span>Cart</span></span>
+    </div>
+    <h1 class="auth-card__title">Welcome back</h1>
+    <p class="auth-card__subtitle">Sign in to shop, track orders, or manage your vendor store.</p>
+    <form method="post" class="auth-form" action="/Account/Login">
+        
+        
+        <div class="mb-3">
+            <label class="form-label" for="Email">Email address</label>
+            <input class="form-control form-control-lg" placeholder="you@example.com" autocomplete="username" type="email" data-val="true" data-val-email="The Email field is not a valid e-mail address." data-val-required="The Email field is required." id="Email" name="Email" value="" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="Password">Password</label>
+            <div class="input-group password-field">
+                <input class="form-control form-control-lg" autocomplete="current-password" type="password" data-val="true" data-val-required="The Password field is required." id="Password" name="Password" />
+                <button type="button"
+        class="btn btn-outline-secondary password-field__toggle"
+        aria-label="Show password"
+        aria-pressed="false">
+    <i class="bi bi-eye password-field__icon password-field__icon--show" aria-hidden="true"></i>
+    <i class="bi bi-eye-slash password-field__icon password-field__icon--hide d-none" aria-hidden="true"></i>
+</button>
+
+            </div>
+            <span class="text-danger small field-validation-valid" data-valmsg-for="Password" data-valmsg-replace="true"></span>
+        </div>
+        <div class="form-check mb-4">
+            <input class="form-check-input" id="rememberStore" type="checkbox" data-val="true" data-val-required="The RememberMe field is required." name="RememberMe" value="true" />
+            <label class="form-check-label" for="rememberStore">Keep me signed in</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100">Sign in</button>
+    <input name="__RequestVerificationToken" type="hidden" value="CfDJ8Ac16iPfYEJFhTlIJwxnkyylTCREbygWGLSNpf-knuJvmhnDZmPHDH9-SHRD_GXnqMLzTcvllMFQF_UDaSuXdzsY4FzAOQwWLgDzs6wHSepIobVu0rXIyzv8-VhPV1mCNCdDpS47g1u3qi88oQWjrc8" /><input name="RememberMe" type="hidden" value="false" /></form>
+    <p class="auth-card__footer">
+        No account? <a href="/Account/Register">Create one</a>
+    </p>
+</div>
+
+
+    </main>
+
+    <footer class="auth-layout-footer text-center text-muted small py-3 px-3">
+        &copy; 2026 ScaleCart
+    </footer>
+
+    <script src="/lib/jquery/dist/jquery.min.js"></script>
+    <script src="/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/site.js?v=Ux8bGC9e40ldYLDGRa6Ogeubk8pBPNP92X1hqMaIBhY"></script>
+    
+    <script src="/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+
+</body>
+</html>

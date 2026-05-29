@@ -1,0 +1,6 @@
+﻿@model ScaleCart.Models.DTOs.Orders.OrderDetailDto
+@{ ViewData["Title"]="Order"; }<h2>Order @Model.OrderNumber</h2>
+<p>Customer: @Model.CustomerName | Status: @Model.Status | Total: @Model.TotalAmount.ToString("C")</p>
+<p>Address: @Model.ShippingAddress</p>
+<table class="table"><thead><tr><th>Product</th><th>Vendor</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+@foreach(var i in Model.Items){<tr><td>@i.ProductName</td><td>@i.VendorName</td><td>@i.Quantity</td><td>@i.LineTotal.ToString("C")</td></tr>}</tbody></table>

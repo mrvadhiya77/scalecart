@@ -1,0 +1,6 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Orders.OrderSummaryDto>
+@{ ViewData["Title"]="Orders"; }
+<div class="admin-page-header"><h1>All orders</h1></div>
+<div class="data-table-card"><table class="table table-hover mb-0"><thead><tr><th>#</th><th>Date</th><th>Status</th><th>Total</th><th></th></tr></thead><tbody>
+@foreach(var o in Model){<tr><td class="fw-semibold">@o.OrderNumber</td><td>@o.CreatedAt.ToString("g")</td><td><span class="badge bg-secondary badge-status">@o.Status</span></td><td>@o.TotalAmount.ToString("C")</td>
+<td><a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-dark">Details</a></td></tr>}</tbody></table></div>

@@ -1,0 +1,5 @@
+﻿@model IReadOnlyList<ScaleCart.Models.Entities.Category>
+@{ ViewData["Title"]="Categories"; }<div class="d-flex justify-content-between"><h2>Categories</h2><a asp-action="Create" class="btn btn-primary">Add</a></div>
+<table class="table"><thead><tr><th>Name</th><th>Description</th><th>Active</th><th></th></tr></thead><tbody>
+@foreach(var c in Model){<tr><td>@c.Name</td><td>@c.Description</td><td>@c.IsActive</td><td><a asp-action="Edit" asp-route-id="@c.Id">Edit</a>
+<form asp-action="Delete" method="post" class="d-inline"><input type="hidden" name="id" value="@c.Id"/><button class="btn btn-sm btn-danger">Delete</button></form></td></tr>}</tbody></table>

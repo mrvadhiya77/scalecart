@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ScaleCart.DataAccess/ScaleCart.DataAccess.csproj" />
+  <Project Path="ScaleCart.Models/ScaleCart.Models.csproj" />
+  <Project Path="ScaleCart.Utilities/ScaleCart.Utilities.csproj" />
+  <Project Path="ScaleCart.Web/ScaleCart.Web.csproj" />
+</Solution>

@@ -1,0 +1,61 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Admin.AdminProductListDto>
+@inject ScaleCart.Web.Services.ICurrencyContext CurrencyContext
+@{
+    ViewData["Title"] = "Products";
+    await CurrencyContext.EnsureLoadedAsync();
+}
+
+<div class="admin-page-header">
+    <h1>All products</h1>
+</div>
+
+<div class="data-table-card">
+    <div class="table-responsive-wrap">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Vendor</th>
+                    <th>Category</th>
+                    <th>Units</th>
+                    <th>Price range</th>
+                    <th>Total stock</th>
+                    <th>Active</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@p.Name</td>
+                        <td>@p.VendorName</td>
+                        <td>@p.CategoryName</td>
+                        <td>@p.UnitCount</td>
+                        <td>
+                            @if (p.MinPrice == p.MaxPrice)
+                            {
+                                @CurrencyContext.FormatFromBase(p.MinPrice)
+                            }
+                            else
+                            {
+                                @($"{CurrencyContext.FormatFromBase(p.MinPrice)} – {CurrencyContext.FormatFromBase(p.MaxPrice)}")
+                            }
+                        </td>
+                        <td>@p.TotalStock</td>
+                        <td>@(p.IsActive ? "Yes" : "No")</td>
+                        <td class="text-end">
+                            <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-dark">View</a>
+                            <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-area="Admin" asp-controller="Products" asp-action="Delete" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Deactivate this product?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

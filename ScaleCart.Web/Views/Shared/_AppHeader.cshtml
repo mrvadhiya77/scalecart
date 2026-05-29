@@ -1,0 +1,186 @@
+@using Microsoft.AspNetCore.Identity
+@using ScaleCart.Models.Entities
+@using ScaleCart.Models.Enums
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var isAdminUser = isSignedIn && User.IsInRole(UserRole.Admin);
+    var isCustomer = isSignedIn && User.IsInRole(UserRole.Customer);
+    var isVendor = isSignedIn && User.IsInRole(UserRole.Vendor);
+    var showShop = !isAdminUser;
+    var showAdminSubnav = isAdminUser;
+    var showVendorSubnav = isVendor && string.Equals(area, "Vendor", StringComparison.OrdinalIgnoreCase);
+    var userEmail = User.Identity?.Name ?? "";
+    var userInitial = !string.IsNullOrEmpty(userEmail) ? char.ToUpper(userEmail[0]) : '?';
+
+    var brandArea = "";
+    var brandController = "Shop";
+    if (isAdminUser)
+    {
+        brandArea = "Admin";
+        brandController = "Dashboard";
+    }
+    else if (showVendorSubnav)
+    {
+        brandArea = "Vendor";
+        brandController = "Dashboard";
+    }
+}
+
+<header class="app-header">
+    <nav class="navbar navbar-expand-lg store-navbar">
+        <div class="container">
+            @{
+                ViewData["BrandArea"] = brandArea;
+                ViewData["BrandController"] = brandController;
+            }
+            <partial name="_BrandLogo" />
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav nav-primary me-auto">
+                    @if (showShop)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(controller == "Shop" && string.IsNullOrEmpty(area) ? "active" : "")"
+                               asp-area="" asp-controller="Shop" asp-action="Index">Shop</a>
+                        </li>
+                    }
+                    @if (isCustomer)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link cart-nav-link @(controller == "Cart" && string.IsNullOrEmpty(area) ? "active" : "")"
+                               asp-area="" asp-controller="Cart" asp-action="Index">
+                                Cart
+                                @await Component.InvokeAsync("CartCount")
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(controller == "Orders" && string.IsNullOrEmpty(area) ? "active" : "")"
+                               asp-area="" asp-controller="Orders" asp-action="Index">Orders</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(controller == "Addresses" && string.IsNullOrEmpty(area) ? "active" : "")"
+                               asp-area="" asp-controller="Addresses" asp-action="Index">Addresses</a>
+                        </li>
+                    }
+                    @if (isVendor && !showVendorSubnav)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(string.Equals(area, "Vendor", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                               asp-area="Vendor" asp-controller="Dashboard" asp-action="Index">Seller hub</a>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="navbar-nav nav-auth ms-lg-auto align-items-lg-center">
+                    @if (!isAdminUser)
+                    {
+                        <li class="nav-item me-lg-2 mb-2 mb-lg-0">
+                            <partial name="_CurrencySwitcher" />
+                        </li>
+                    }
+                    @if (isSignedIn)
+                    {
+                        <li class="nav-item nav-user-wrap d-none d-lg-flex">
+                            <div class="nav-user" title="@userEmail">
+                                <span class="nav-user__avatar" aria-hidden="true">@userInitial</span>
+                                <span class="nav-user__email">@userEmail</span>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            @if (isAdminUser)
+                            {
+                                <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" class="nav-logout-form">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-nav-logout">Sign out</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="nav-logout-form">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-nav-logout">Sign out</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-cta" asp-area="" asp-controller="Account" asp-action="Register">Create account</a>
+                        </li>
+                        <li class="nav-item d-none d-md-block">
+                            <span class="nav-divider" aria-hidden="true"></span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-muted" asp-area="Admin" asp-controller="Account" asp-action="Login">Admin</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    @if (showAdminSubnav)
+    {
+        <nav class="app-subnav app-subnav--admin" aria-label="Admin sections">
+            <div class="container">
+                <div class="app-subnav__scroll">
+                    <a class="app-subnav__link @(area == "Admin" && controller == "Dashboard" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    <a class="app-subnav__link @(controller == "Vendors" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Vendors" asp-action="Index">Vendors</a>
+                    <a class="app-subnav__link @(controller == "Products" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Products" asp-action="Index">Products</a>
+                    <a class="app-subnav__link @(controller == "Categories" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Categories" asp-action="Index">Categories</a>
+                    <a class="app-subnav__link @(controller == "Units" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Units" asp-action="Index">Units</a>
+                    <a class="app-subnav__link @(controller == "Currencies" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Currencies" asp-action="Index">Currencies</a>
+                    <a class="app-subnav__link @(controller == "Countries" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Countries" asp-action="Index">Countries</a>
+                    <a class="app-subnav__link @(controller == "Users" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Users" asp-action="Index">Users</a>
+                    <a class="app-subnav__link @(controller == "Orders" ? "active" : "")"
+                       asp-area="Admin" asp-controller="Orders" asp-action="Index">Orders</a>
+                </div>
+            </div>
+        </nav>
+    }
+
+    @if (showVendorSubnav)
+    {
+        <nav class="app-subnav app-subnav--vendor" aria-label="Seller sections">
+            <div class="container">
+                <div class="app-subnav__scroll">
+                    <a class="app-subnav__link @(controller == "Dashboard" ? "active" : "")"
+                       asp-area="Vendor" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    <a class="app-subnav__link @(controller == "Products" ? "active" : "")"
+                       asp-area="Vendor" asp-controller="Products" asp-action="Index">Products</a>
+                    <a class="app-subnav__link @(controller == "Orders" ? "active" : "")"
+                       asp-area="Vendor" asp-controller="Orders" asp-action="Index">Orders</a>
+                    @if (showShop)
+                    {
+                        <a class="app-subnav__link app-subnav__link--outline"
+                           asp-area="" asp-controller="Shop" asp-action="Index">View shop</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    }
+</header>
+
+
+

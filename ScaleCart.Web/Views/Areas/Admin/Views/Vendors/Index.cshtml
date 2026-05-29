@@ -1,0 +1,9 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Admin.VendorListDto>
+@{ ViewData["Title"]="Vendors"; }
+<div class="admin-page-header"><h1>Vendors</h1>
+<div class="action-bar mb-0"><a asp-action="Index" class="btn btn-sm btn-outline-dark">All</a>
+<a asp-action="Index" asp-route-status="Pending" class="btn btn-sm btn-accent">Pending</a></div></div>
+<div class="data-table-card"><table class="table table-hover mb-0"><thead><tr><th>Store</th><th>Owner</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach(var v in Model){<tr><td class="fw-semibold">@v.StoreName</td><td>@v.OwnerName</td><td>@v.OwnerEmail</td><td><span class="badge bg-secondary badge-status">@v.Status</span></td><td>
+@if(v.Status==ScaleCart.Models.Enums.VendorStatus.Pending){<form asp-action="Approve" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@v.Id"/><button class="btn btn-sm btn-primary">Approve</button></form>
+<form asp-action="Reject" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@v.Id"/><button class="btn btn-sm btn-outline-danger">Reject</button></form>}</td></tr>}</tbody></table></div>

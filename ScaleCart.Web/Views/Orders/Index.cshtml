@@ -1,0 +1,44 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Orders.OrderSummaryDto>
+@{ ViewData["Title"] = "My Orders"; }
+
+<div class="admin-page-header">
+    <h1>Order history</h1>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="cart-empty">
+        <p class="text-muted mb-0">You have not placed any orders yet.</p>
+        <a asp-controller="Shop" asp-action="Index" class="btn btn-primary mt-3">Start shopping</a>
+    </div>
+}
+else
+{
+    <div class="data-table-card table-responsive-wrap">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@o.OrderNumber</td>
+                        <td>@o.CreatedAt.ToString("g")</td>
+                        <td><span class="badge bg-secondary badge-status">@o.Status</span></td>
+                        <td>@o.ItemCount</td>
+                        <td class="fw-bold">@(o.CurrencySymbol)@o.TotalAmount.ToString("N2") <span class="text-muted small">@o.CurrencyCode</span></td>
+                        <td><a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-dark">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

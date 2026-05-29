@@ -1,0 +1,57 @@
+@model ScaleCart.Models.DTOs.Vendors.VendorDashboardDto
+@inject ScaleCart.Web.Services.ICurrencyContext CurrencyContext
+@{
+    ViewData["Title"] = "Vendor Dashboard";
+    await CurrencyContext.EnsureLoadedAsync();
+}
+
+<div class="admin-page-header">
+    <h1>Vendor dashboard</h1>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <p class="stat-card__label">Products</p>
+        <p class="stat-card__value">@Model.TotalProducts</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-card__label">Orders</p>
+        <p class="stat-card__value">@Model.TotalOrders</p>
+    </div>
+    <div class="stat-card stat-card--accent">
+        <p class="stat-card__label">Revenue</p>
+        <p class="stat-card__value">@CurrencyContext.FormatFromBase(Model.TotalRevenue)</p>
+    </div>
+</div>
+
+<div class="admin-card mb-4">
+    <h2 class="section-title h6">Recent sales</h2>
+    @if (!Model.RecentSales.Any())
+    {
+        <p class="text-muted mb-0 small">No sales yet.</p>
+    }
+    else
+    {
+        <div class="data-table-card border-0 shadow-none">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Order</th><th>Product</th><th>Qty</th><th>Amount</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.RecentSales)
+                    {
+                        <tr>
+                            <td>@s.OrderNumber</td>
+                            <td>@s.ProductName</td>
+                            <td>@s.Quantity</td>
+                            <td>@CurrencyContext.FormatFromBase(s.Amount)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="action-bar">
+    <a asp-area="Vendor" asp-controller="Products" asp-action="Index" class="btn btn-primary">Manage products</a>
+    <a asp-area="Vendor" asp-controller="Orders" asp-action="Index" class="btn btn-outline-dark">View orders</a>
+</div>

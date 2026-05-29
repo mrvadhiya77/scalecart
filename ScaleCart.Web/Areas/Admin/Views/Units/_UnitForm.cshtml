@@ -1,0 +1,25 @@
+@model ScaleCart.Models.DTOs.Units.UnitDto
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" placeholder="Kilogram" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="Symbol" class="form-label">Symbol</label>
+        <input asp-for="Symbol" class="form-control" placeholder="kg" maxlength="16" />
+        <span asp-validation-for="Symbol" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3 d-flex align-items-end">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Active</label>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">Description</label>
+    <textarea asp-for="Description" rows="2" class="form-control"></textarea>
+</div>

@@ -1,0 +1,23 @@
+@model ScaleCart.Models.DTOs.Admin.UserDetailDto
+@{ ViewData["Title"] = Model.FullName; }
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Users" asp-action="Index">Users</a></li>
+        <li class="breadcrumb-item active">@Model.FullName</li>
+    </ol>
+</nav>
+
+<div class="admin-card mb-4">
+    <h1 class="h4 fw-bold mb-3">@Model.FullName</h1>
+    <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
+    <p class="mb-1"><strong>Role:</strong> <span class="badge bg-dark badge-status">@Model.Role</span></p>
+    <p class="mb-1"><strong>Status:</strong> @(Model.IsActive ? "Active" : "Inactive")</p>
+    <p class="mb-0"><strong>Joined:</strong> @Model.CreatedAt.ToString("f")</p>
+</div>
+
+<div class="action-bar">
+    <a asp-area="Admin" asp-controller="Users" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-outline-dark">Back to list</a>
+</div>
+

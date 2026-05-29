@@ -1,0 +1,48 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Orders.OrderSummaryDto>
+@{ ViewData["Title"] = "Vendor Orders"; }
+
+<div class="admin-page-header">
+    <h1>Orders</h1>
+    <a asp-area="Vendor" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-dark btn-sm">Dashboard</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="admin-card">
+        <p class="text-muted mb-0">No orders yet for your products.</p>
+    </div>
+}
+else
+{
+    <div class="data-table-card">
+        <div class="table-responsive-wrap">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Your total</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@o.OrderNumber</td>
+                            <td>@o.CreatedAt.ToString("g")</td>
+                            <td><span class="badge bg-secondary badge-status">@o.Status</span></td>
+                            <td class="fw-bold">@(o.CurrencySymbol)@o.TotalAmount.ToString("N2") <span class="text-muted small">@o.CurrencyCode</span></td>
+                            <td class="text-end">
+                                <a asp-area="Vendor" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-dark">Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+

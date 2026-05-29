@@ -1,0 +1,63 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Currencies.CurrencyDto>
+@{ ViewData["Title"] = "Currencies"; }
+
+<div class="admin-page-header">
+    <div>
+        <h1>Currencies</h1>
+        <p class="text-muted mb-0 small">Manage the currencies and exchange rates customers can shop in.</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Currencies" asp-action="Create" class="btn btn-primary btn-sm">Add currency</a>
+</div>
+
+<div class="data-table-card table-responsive-wrap">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Symbol</th>
+                <th class="text-end">Rate (1 base &rarr;)</th>
+                <th>Base</th>
+                <th>Active</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@c.Code</td>
+                    <td>@c.Name</td>
+                    <td>@c.Symbol</td>
+                    <td class="text-end">@c.ExchangeRateToBase.ToString("N4")</td>
+                    <td>
+                        @if (c.IsBase)
+                        {
+                            <span class="badge bg-success">Base</span>
+                        }
+                        else
+                        {
+                            <form asp-action="SetBase" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="code" value="@c.Code" />
+                                <button type="submit" class="btn btn-link btn-sm p-0">Set as base</button>
+                            </form>
+                        }
+                    </td>
+                    <td>@(c.IsActive ? "Yes" : "No")</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-code="@c.Code" class="btn btn-sm btn-outline-primary">Edit</a>
+                        @if (!c.IsBase)
+                        {
+                            <form asp-action="Delete" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="code" value="@c.Code" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove this currency?');">Delete</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

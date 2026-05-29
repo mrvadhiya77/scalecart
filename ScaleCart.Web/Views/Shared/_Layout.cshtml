@@ -1,0 +1,87 @@
+@using Microsoft.AspNetCore.Identity
+@using ScaleCart.Models.Entities
+@using ScaleCart.Models.Enums
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var isAdminShell = area is "Admin" or "Vendor";
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var isAdminUser = isSignedIn && User.IsInRole(UserRole.Admin);
+    var showShop = !isAdminUser;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ScaleCart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(isAdminShell ? "admin-shell" : "")">
+    <partial name="_AppHeader" />
+
+    <main class="page-container">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+
+    <footer class="store-footer">
+        <div class="container">
+            <div class="row g-4 justify-content-center justify-content-md-start">
+                <div class="col-12 col-md-6 text-center text-md-start">
+                    <div class="store-footer__brand">ScaleCart</div>
+                    <p class="mb-0 small">Multi-vendor marketplace � shop from trusted sellers in one place.</p>
+                </div>
+                @if (showShop)
+                {
+                    <div class="col-6 col-md-3 text-center text-md-start">
+                        <strong class="d-block text-white mb-2 small">Shop</strong>
+                        <a asp-area="" asp-controller="Shop" asp-action="Index" class="d-block small mb-1">Browse products</a>
+                    </div>
+                }
+                <div class="col-6 col-md-3 text-center text-md-start">
+                    <strong class="d-block text-white mb-2 small">Account</strong>
+                    @if (isSignedIn)
+                    {
+                        @if (isAdminUser)
+                        {
+                            <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" class="d-inline-block">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-link btn-sm p-0 text-start text-white-50">Sign out</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline-block">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-link btn-sm p-0 text-start text-white-50">Sign out</button>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-area="" asp-controller="Account" asp-action="Login" class="d-block small mb-1">Sign in</a>
+                        <a asp-area="Admin" asp-controller="Account" asp-action="Login" class="d-block small mb-1">Admin</a>
+                        <a asp-area="" asp-controller="Account" asp-action="Register" class="d-block small">Create account</a>
+                    }
+                </div>
+            </div>
+            <div class="store-footer__bottom text-center">
+                &copy; @DateTime.Now.Year ScaleCart. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+

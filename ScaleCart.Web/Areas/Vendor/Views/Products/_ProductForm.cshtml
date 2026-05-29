@@ -1,0 +1,183 @@
+﻿@model ScaleCart.Web.ViewModels.Products.ProductFormViewModel
+@{
+    var categories = ViewBag.Categories as IEnumerable<ScaleCart.Models.Entities.Category> ?? Enumerable.Empty<ScaleCart.Models.Entities.Category>();
+    var units = ViewBag.Units as IEnumerable<ScaleCart.Models.DTOs.Units.UnitDto> ?? Enumerable.Empty<ScaleCart.Models.DTOs.Units.UnitDto>();
+    var unitsJson = System.Text.Json.JsonSerializer.Serialize(units.Select(u => new { id = u.Id, name = u.Name, symbol = u.Symbol }));
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="CategoryId" class="form-label">Category</label>
+        <select asp-for="CategoryId" class="form-select" asp-items="@(new SelectList(categories, "Id", "Name"))">
+            <option value="">Select category</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+    </div>
+    @if (Model.Id > 0)
+    {
+        <div class="col-md-6 mb-3 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="mb-3">
+    <label asp-for="ImageFile" class="form-label">Product image</label>
+    <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+    @if (!string.IsNullOrEmpty(Model.CurrentImageUrl))
+    {
+        <img src="@Model.CurrentImageUrl" class="mt-2 rounded" style="max-height:120px" alt="Current product image" />
+    }
+</div>
+
+<hr class="my-4" />
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+        <h5 class="mb-0">Selling units &amp; stock</h5>
+        <small class="text-muted">Add every unit the product can be sold in. Stock is tracked separately for each.</small>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="addUnitRow">+ Add unit</button>
+</div>
+
+<div class="table-responsive-wrap data-table-card mb-2">
+    <table class="table table-sm align-middle mb-0" id="productUnitsTable">
+        <thead>
+            <tr>
+                <th style="width:30%">Unit</th>
+                <th style="width:20%">Price (base currency)</th>
+                <th style="width:15%">Stock</th>
+                <th style="width:10%" class="text-center">Default</th>
+                <th style="width:10%" class="text-center">Active</th>
+                <th style="width:5%"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Units.Count; i++)
+            {
+                <tr class="product-unit-row">
+                    <td>
+                        <input type="hidden" name="Units[@i].Id" value="@(Model.Units[i].Id?.ToString() ?? "")" />
+                        <select name="Units[@i].UnitId" class="form-select form-select-sm">
+                            <option value="0">Select unit</option>
+                            @foreach (var u in units)
+                            {
+                                <option value="@u.Id" selected="@(u.Id == Model.Units[i].UnitId)">@u.Name (@u.Symbol)</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" min="0.01" name="Units[@i].Price" value="@Model.Units[i].Price" class="form-control form-control-sm" />
+                    </td>
+                    <td>
+                        <input type="number" min="0" step="1" name="Units[@i].Stock" value="@Model.Units[i].Stock" class="form-control form-control-sm" />
+                    </td>
+                    <td class="text-center">
+                        <input type="radio" name="DefaultUnitIndex" value="@i" checked="@Model.Units[i].IsDefault" class="form-check-input default-unit-radio" />
+                        <input type="hidden" name="Units[@i].IsDefault" value="@(Model.Units[i].IsDefault ? "true" : "false")" />
+                    </td>
+                    <td class="text-center">
+                        <input type="hidden" name="Units[@i].IsActive" value="false" />
+                        <input type="checkbox" name="Units[@i].IsActive" value="true" @(Model.Units[i].IsActive ? "checked" : "") class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-unit-row" title="Remove">&times;</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<small class="text-muted">Prices are stored in your store's base currency. Customers see prices converted to their selected currency.</small>
+
+<script>
+    (function () {
+            const tbody = document.querySelector('#productUnitsTable tbody');
+            const units = @Html.Raw(unitsJson);
+            const addBtn = document.getElementById('addUnitRow');
+
+            function reindexRows() {
+                const rows = tbody.querySelectorAll('tr.product-unit-row');
+                rows.forEach((row, idx) => {
+                    row.querySelectorAll('[name]').forEach(el => {
+                        const name = el.getAttribute('name');
+                        if (name === 'DefaultUnitIndex') {
+                            el.value = idx;
+                            return;
+                        }
+                        const replaced = name.replace(/Units\[\d+\]\./, `Units[${idx}].`);
+                        el.setAttribute('name', replaced);
+                    });
+                });
+            }
+
+            function syncDefaultHiddenInputs() {
+                tbody.querySelectorAll('tr.product-unit-row').forEach(row => {
+                    const radio = row.querySelector('.default-unit-radio');
+                    const hidden = row.querySelector('input[type="hidden"][name$=".IsDefault"]');
+                    if (radio && hidden) hidden.value = radio.checked ? 'true' : 'false';
+                });
+            }
+
+            function newRow(idx) {
+                const tr = document.createElement('tr');
+                tr.className = 'product-unit-row';
+                const opts = units.map(u => `<option value="${u.id}">${u.name} (${u.symbol})</option>`).join('');
+                tr.innerHTML = `
+                    <td>
+                        <input type="hidden" name="Units[${idx}].Id" value="" />
+                        <select name="Units[${idx}].UnitId" class="form-select form-select-sm"><option value="0">Select unit</option>${opts}</select>
+                    </td>
+                    <td><input type="number" step="0.01" min="0.01" name="Units[${idx}].Price" value="0" class="form-control form-control-sm" /></td>
+                    <td><input type="number" min="0" step="1" name="Units[${idx}].Stock" value="0" class="form-control form-control-sm" /></td>
+                    <td class="text-center">
+                        <input type="radio" name="DefaultUnitIndex" value="${idx}" class="form-check-input default-unit-radio" />
+                        <input type="hidden" name="Units[${idx}].IsDefault" value="false" />
+                    </td>
+                    <td class="text-center">
+                        <input type="hidden" name="Units[${idx}].IsActive" value="false" />
+                        <input type="checkbox" name="Units[${idx}].IsActive" value="true" checked class="form-check-input" />
+                    </td>
+                    <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-unit-row" title="Remove">&times;</button></td>`;
+                return tr;
+            }
+
+            addBtn.addEventListener('click', () => {
+                const idx = tbody.querySelectorAll('tr.product-unit-row').length;
+                tbody.appendChild(newRow(idx));
+                reindexRows();
+            });
+
+            tbody.addEventListener('click', (e) => {
+                if (e.target.classList.contains('remove-unit-row')) {
+                    const row = e.target.closest('tr');
+                    row.remove();
+                    reindexRows();
+                }
+            });
+
+            tbody.addEventListener('change', (e) => {
+                if (e.target.classList.contains('default-unit-radio')) {
+                    syncDefaultHiddenInputs();
+                }
+            });
+
+        document.querySelector('form').addEventListener('submit', syncDefaultHiddenInputs);
+    })();
+</script>

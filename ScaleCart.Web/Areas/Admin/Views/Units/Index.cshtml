@@ -1,0 +1,37 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Units.UnitDto>
+@{ ViewData["Title"] = "Selling Units"; }
+
+<div class="admin-page-header">
+    <div>
+        <h1>Selling units</h1>
+        <p class="text-muted mb-0 small">Vendors choose from these units when listing products. Each product unit tracks its own stock.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Add unit</a>
+</div>
+
+<div class="data-table-card table-responsive-wrap">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr><th>Name</th><th>Symbol</th><th>Description</th><th>Active</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@u.Name</td>
+                    <td>@u.Symbol</td>
+                    <td class="text-muted">@u.Description</td>
+                    <td>@(u.IsActive ? "Yes" : "No")</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form asp-action="Delete" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove this unit?');">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,20 @@
+@using ScaleCart.Web.Services
+@inject ICurrencyContext CurrencyContext
+@{
+    await CurrencyContext.EnsureLoadedAsync();
+    var currencies = await CurrencyContext.GetActiveCurrenciesAsync();
+    if (currencies.Count == 0) { return; }
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<form asp-area="" asp-controller="Currency" asp-action="Set" method="post" class="currency-switcher d-flex align-items-center gap-2">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <label class="form-label small mb-0 text-white-50" for="currencySwitcher">Currency</label>
+    <select name="code" id="currencySwitcher" class="form-select form-select-sm currency-switcher__select" onchange="this.form.submit()">
+        @foreach (var c in currencies)
+        {
+            <option value="@c.Code" selected="@(c.Code == CurrencyContext.CurrentCode)">@c.Symbol @c.Code</option>
+        }
+    </select>
+</form>

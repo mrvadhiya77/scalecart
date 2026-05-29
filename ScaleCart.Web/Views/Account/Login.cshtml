@@ -1,0 +1,41 @@
+@model ScaleCart.Web.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="auth-card">
+    <div class="auth-card__brand">
+        <span class="auth-card__logo">Scale<span>Cart</span></span>
+    </div>
+    <h1 class="auth-card__title">Welcome back</h1>
+    <p class="auth-card__subtitle">Sign in to shop, track orders, or manage your vendor store.</p>
+    <form asp-area="" asp-controller="Account" asp-action="Login" method="post" class="auth-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email address</label>
+            <input asp-for="Email" class="form-control form-control-lg" placeholder="you@example.com" autocomplete="username" />
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">Password</label>
+            <div class="input-group password-field">
+                <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" />
+                <partial name="_PasswordToggleButton" />
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="form-check mb-4">
+            <input asp-for="RememberMe" class="form-check-input" id="rememberStore" />
+            <label asp-for="RememberMe" class="form-check-label" for="rememberStore">Keep me signed in</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100">Sign in</button>
+    </form>
+    <p class="auth-card__footer">
+        No account? <a asp-action="Register">Create one</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

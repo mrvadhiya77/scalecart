@@ -1,0 +1,5 @@
+@*
+  Fixed brand markup — do not change styling or structure.
+  Scale (dark) + Cart (accent) on one line, always.
+*@
+<a class="navbar-brand @(ViewData["BrandClass"])" asp-area="@ViewData["BrandArea"]" asp-controller="@(ViewData["BrandController"] ?? "Shop")" asp-action="Index">Scale<span>Cart</span></a>

@@ -1,0 +1,40 @@
+@model IReadOnlyList<ScaleCart.Models.Entities.Address>
+@{ ViewData["Title"] = "Addresses"; }
+
+<div class="admin-page-header">
+    <h1>My addresses</h1>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Add address</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="cart-empty">
+        <p class="text-muted mb-3">No saved addresses yet.</p>
+        <a asp-action="Create" class="btn btn-primary">Add your first address</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var a in Model)
+        {
+            <div class="col-md-6">
+                <div class="address-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <strong>@a.FullName</strong>
+                        @if (a.IsDefault) { <span class="badge bg-dark badge-status">Default</span> }
+                    </div>
+                    <p class="text-muted small mb-2 mb-0">@a.Street<br />@a.City, @a.State @a.PostalCode<br />@a.Country<br />@a.Phone</p>
+                    <div class="action-bar mt-3 mb-0">
+                        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-dark">Edit</a>
+                        <form asp-action="Delete" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@a.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

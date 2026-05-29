@@ -1,0 +1,21 @@
+﻿@model ScaleCart.Web.ViewModels.Products.ProductFormViewModel
+@{ ViewData["Title"] = "Edit Product"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="checkout-card">
+            <h4>Edit product</h4>
+            <form asp-area="Vendor" asp-controller="Products" asp-action="Edit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <partial name="_ProductForm" model="Model" />
+                <button type="submit" class="btn btn-primary mt-3">Save changes</button>
+                <a asp-area="Vendor" asp-controller="Products" asp-action="Index" class="btn btn-outline-dark mt-3 ms-1">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

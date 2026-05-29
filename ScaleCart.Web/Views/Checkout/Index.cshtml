@@ -1,0 +1,72 @@
+@model ScaleCart.Web.ViewModels.Checkout.CheckoutViewModel
+@inject ScaleCart.Web.Services.ICurrencyContext CurrencyContext
+@{
+    ViewData["Title"] = "Checkout";
+    await CurrencyContext.EnsureLoadedAsync();
+}
+
+<div class="admin-page-header">
+    <h1>Checkout</h1>
+</div>
+
+<form asp-action="PlaceOrder" method="post">
+    @Html.AntiForgeryToken()
+    <div class="row g-4 checkout-layout">
+        <div class="col-12 col-lg-7 order-2 order-lg-1">
+            <div class="checkout-card">
+                <h4>Shipping address</h4>
+                @if (!Model.Addresses.Any())
+                {
+                    <div class="alert alert-warning mb-0">No saved addresses. <a asp-controller="Addresses" asp-action="Create">Add an address</a> first.</div>
+                }
+                else
+                {
+                    @foreach (var a in Model.Addresses)
+                    {
+                        <label class="address-card address-card--selectable d-block mb-2">
+                            <div class="d-flex gap-2 align-items-start">
+                                <input class="form-check-input mt-1 flex-shrink-0" type="radio" name="AddressId" value="@a.Id" checked="@(Model.AddressId == a.Id)" />
+                                <div class="min-w-0">
+                                    <strong>@a.FullName</strong>
+                                    @if (a.IsDefault) { <span class="badge bg-dark badge-status ms-1">Default</span> }
+                                    <br />
+                                    <span class="text-muted small">@a.Street, @a.City, @a.State @a.PostalCode<br />@a.Phone</span>
+                                </div>
+                            </div>
+                        </label>
+                    }
+                }
+            </div>
+            <div class="checkout-card">
+                <h4>Payment &amp; notes</h4>
+                <div class="mb-3">
+                    <label asp-for="PaymentMethod" class="form-label"></label>
+                    <select asp-for="PaymentMethod" class="form-select" asp-items="Html.GetEnumSelectList<ScaleCart.Models.Enums.PaymentMethod>()"></select>
+                </div>
+                <div class="mb-0">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Optional delivery notes"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-5 checkout-summary-col order-1 order-lg-2">
+            <div class="cart-summary-card">
+                <h4 class="h6 fw-bold mb-3">Order summary</h4>
+                <ul class="list-group list-group-flush order-summary-list mb-3">
+                    @foreach (var i in Model.CartItems)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-start px-0 gap-2">
+                            <span class="small">@i.ProductName (@i.UnitSymbol) × @i.Quantity</span>
+                            <span class="small fw-semibold flex-shrink-0">@CurrencyContext.FormatFromBase(i.LineTotal)</span>
+                        </li>
+                    }
+                </ul>
+                <div class="total-row">
+                    <span>Total (@CurrencyContext.CurrentCode)</span>
+                    <span>@CurrencyContext.FormatFromBase(Model.Total)</span>
+                </div>
+                <button type="submit" class="btn btn-accent w-100 mt-3" disabled="@(!Model.Addresses.Any())">Place order</button>
+            </div>
+        </div>
+    </div>
+</form>

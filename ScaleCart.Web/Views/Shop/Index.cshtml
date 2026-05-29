@@ -1,0 +1,96 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Products.ProductDto>
+@inject ScaleCart.Web.Services.ICurrencyContext CurrencyContext
+@{
+    ViewData["Title"] = "Shop";
+    var categories = ViewBag.Categories as IEnumerable<ScaleCart.Models.Entities.Category>;
+    var search = ViewBag.Search as string;
+    var categoryId = ViewBag.CategoryId as int?;
+    await CurrencyContext.EnsureLoadedAsync();
+}
+
+<section class="store-hero">
+    <h1>Discover your next favorite</h1>
+    <p>Browse products from approved vendors across categories — prices shown in <strong>@CurrencyContext.CurrentCode</strong>.</p>
+</section>
+
+<form method="get" class="filter-bar">
+    <div class="filter-bar__grid">
+        <div>
+            <label class="form-label">Search</label>
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Search products..." />
+        </div>
+        <div>
+            <label class="form-label">Category</label>
+            <select name="categoryId" class="form-select">
+                <option value="">All categories</option>
+                @if (categories is not null)
+                {
+                    foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id" selected="@(categoryId == cat.Id)">@cat.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label d-none d-md-block">&nbsp;</label>
+            <button type="submit" class="btn btn-primary w-100">Apply filters</button>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="cart-empty">
+        <h3 class="h5">No products found</h3>
+        <p class="text-muted mb-3">Try another search or category. Vendors can list products after admin approval.</p>
+        <a asp-action="Index" class="btn btn-outline-dark">Clear filters</a>
+    </div>
+}
+else
+{
+    <h2 class="section-title">Products <span>@Model.Count items</span></h2>
+    <div class="product-grid">
+        @foreach (var product in Model)
+        {
+            var defaultUnit = product.DefaultUnit;
+            <article class="product-card">
+                <a asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none text-reset d-flex flex-column h-100">
+                    <div class="product-card__image-wrap">
+                        @if (!string.IsNullOrEmpty(product.PrimaryImageUrl))
+                        {
+                            <img src="@Url.Content(product.PrimaryImageUrl)" class="product-card__image" alt="@product.Name" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="product-card__image d-flex align-items-center justify-content-center text-muted small">No image</div>
+                        }
+                    </div>
+                    <div class="product-card__body">
+                        <p class="product-card__category">@product.CategoryName</p>
+                        <h3 class="product-card__title">@product.Name</h3>
+                        <p class="product-card__price">
+                            @if (defaultUnit is not null)
+                            {
+                                @if (product.MinPrice != product.MaxPrice)
+                                {
+                                    <span>@CurrencyContext.FormatFromBase(product.MinPrice) – @CurrencyContext.FormatFromBase(product.MaxPrice)</span>
+                                }
+                                else
+                                {
+                                    <span>@CurrencyContext.FormatFromBase(defaultUnit.Price) <small class="text-muted">/ @defaultUnit.UnitSymbol</small></span>
+                                }
+                                <small class="d-block text-muted">@product.TotalStock available across @product.Units.Count unit(s)</small>
+                            }
+                            else
+                            {
+                                <small class="text-muted">No pricing</small>
+                            }
+                        </p>
+                        <span class="btn btn-outline-dark btn-sm w-100 mt-auto">View details</span>
+                    </div>
+                </a>
+            </article>
+        }
+    </div>
+}

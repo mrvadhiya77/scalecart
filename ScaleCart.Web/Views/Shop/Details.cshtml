@@ -1,0 +1,139 @@
+@model ScaleCart.Models.DTOs.Products.ProductDto
+@using ScaleCart.Models.Enums
+@inject ScaleCart.Web.Services.ICurrencyContext CurrencyContext
+@{
+    ViewData["Title"] = Model.Name;
+    await CurrencyContext.EnsureLoadedAsync();
+    var activeUnits = Model.ActiveUnits;
+    var defaultUnit = Model.DefaultUnit;
+    var imageUrl = Model.PrimaryImageUrl;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Shop</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="product-detail">
+    <div class="row g-0">
+        <div class="col-12 col-lg-6">
+            @if (!string.IsNullOrEmpty(imageUrl))
+            {
+                <img src="@Url.Content(imageUrl)" class="product-detail__image w-100" alt="@Model.Name"
+                     onerror="this.style.display='none';this.nextElementSibling?.classList.remove('d-none');" />
+                <div class="product-detail__image d-none d-flex align-items-center justify-content-center text-muted min-vh-25">Image unavailable</div>
+            }
+            else
+            {
+                <div class="product-detail__image d-flex align-items-center justify-content-center text-muted min-vh-25">No image</div>
+            }
+        </div>
+        <div class="col-12 col-lg-6 product-detail__content">
+            <span class="product-detail__badge">@Model.CategoryName</span>
+            <h1 class="product-detail__title">@Model.Name</h1>
+            <p class="text-muted mb-2">Sold by <strong>@Model.VendorName</strong></p>
+
+            @if (activeUnits.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    @if (Model.Units.Count > 0)
+                    {
+                        <span>This product has no active selling units. The vendor must enable at least one unit.</span>
+                    }
+                    else
+                    {
+                        <span>This product has no units configured yet.</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="product-detail__price">
+                    @if (defaultUnit is not null)
+                    {
+                        @CurrencyContext.FormatFromBase(defaultUnit.Price)
+                        <small class="text-muted">/ @defaultUnit.UnitSymbol</small>
+                    }
+                </p>
+
+                <div class="data-table-card table-responsive-wrap mb-3">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Unit</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in activeUnits)
+                            {
+                                var isDefault = (defaultUnit?.Id == u.Id);
+                                var disabled = u.Stock <= 0;
+                                <tr>
+                                    <td>
+                                        @if (User.IsInRole(UserRole.Customer))
+                                        {
+                                            <input type="radio" form="addToCartForm" name="productUnitId" value="@u.Id"
+                                                   class="form-check-input product-unit-radio"
+                                                   data-stock="@u.Stock"
+                                                   checked="@(isDefault && !disabled)"
+                                                   disabled="@disabled" />
+                                        }
+                                    </td>
+                                    <td>@u.UnitName <span class="text-muted small">(@u.UnitSymbol)</span> @if (isDefault){<span class="badge bg-dark badge-status ms-1">Default</span>}</td>
+                                    <td class="text-end">@CurrencyContext.FormatFromBase(u.Price)</td>
+                                    <td class="text-end">@(u.Stock > 0 ? $"{u.Stock}" : "Out")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="product-detail__description">@Model.Description</p>
+
+                <div class="product-detail__actions">
+                    @if (User.IsInRole(UserRole.Customer))
+                    {
+                        <form id="addToCartForm" asp-action="AddToCart" method="post"
+                              class="d-flex flex-column flex-sm-row flex-wrap align-items-stretch align-items-sm-end gap-3 w-100">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <div class="quantity-group flex-grow-1">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" name="quantity" value="1" min="1" id="qtyInput"
+                                       max="@(defaultUnit?.Stock ?? 0)" class="form-control quantity-input w-100" />
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-lg flex-sm-grow-0" id="addToCartBtn"
+                                    disabled="@(Model.TotalStock <= 0)">Add to cart</button>
+                        </form>
+
+                        <script>
+                            (function () {
+                                const qty = document.getElementById('qtyInput');
+                                const radios = document.querySelectorAll('.product-unit-radio');
+                                function syncMax() {
+                                    const checked = document.querySelector('.product-unit-radio:checked');
+                                    if (!checked || !qty) return;
+                                    const stock = parseInt(checked.dataset.stock || '0', 10);
+                                    qty.max = stock;
+                                    if (parseInt(qty.value || '1', 10) > stock) qty.value = Math.max(1, stock);
+                                }
+                                radios.forEach(r => r.addEventListener('change', syncMax));
+                                syncMax();
+                            })();
+                        </script>
+                    }
+                    else if (!(User.Identity?.IsAuthenticated ?? false))
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-accent btn-lg w-100 w-sm-auto">Login to purchase</a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-dark w-100 w-sm-auto">Back to shop</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

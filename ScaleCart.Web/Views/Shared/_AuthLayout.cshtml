@@ -1,0 +1,47 @@
+@using ScaleCart.Models.Enums
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ScaleCart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-layout-body">
+    <header class="auth-layout-header">
+        <nav class="navbar navbar-expand-md store-navbar">
+            <div class="container flex-wrap flex-md-nowrap justify-content-between align-items-center gap-2">
+                @{
+                    ViewData["BrandArea"] = "";
+                    ViewData["BrandController"] = "Shop";
+                    ViewData["BrandClass"] = "mb-0";
+                }
+                <partial name="_BrandLogo" />
+                <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-end w-100 w-md-auto">
+                    <a class="nav-link small py-2" asp-area="" asp-controller="Account" asp-action="Login">Store login</a>
+                    <a class="nav-link small py-2" asp-area="Admin" asp-controller="Account" asp-action="Login">Admin</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+
+    <footer class="auth-layout-footer text-center text-muted small py-3 px-3">
+        &copy; @DateTime.Now.Year ScaleCart
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

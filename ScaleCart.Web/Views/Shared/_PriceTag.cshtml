@@ -1,0 +1,7 @@
+@* Renders an amount stored in the base currency, converted/formatted into the active display currency. *@
+@model decimal
+@inject ScaleCart.Web.Services.ICurrencyContext CurrencyContext
+@{
+    await CurrencyContext.EnsureLoadedAsync();
+}
+<span class="price-tag">@CurrencyContext.FormatFromBase(Model)</span>

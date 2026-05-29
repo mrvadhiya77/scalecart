@@ -1,0 +1,91 @@
+@model IReadOnlyList<ScaleCart.Models.DTOs.Cart.CartItemDto>
+@inject ScaleCart.Web.Services.ICurrencyContext CurrencyContext
+@{
+    ViewData["Title"] = "Cart";
+    await CurrencyContext.EnsureLoadedAsync();
+    var total = Model.Sum(x => x.LineTotal);
+}
+
+<div class="cart-page-header">
+    <div>
+        <h1 class="section-title mb-0">Shopping cart</h1>
+        <p class="text-muted mb-0 small">@Model.Count item(s) · prices in @CurrencyContext.CurrentCode</p>
+    </div>
+    <a asp-controller="Shop" asp-action="Index" class="btn btn-outline-dark btn-sm align-self-start">Continue shopping</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="cart-empty">
+        <h3 class="h5">Your cart is empty</h3>
+        <p class="text-muted mb-3">Add products from the shop to get started.</p>
+        <a asp-controller="Shop" asp-action="Index" class="btn btn-primary">Browse products</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            @foreach (var item in Model)
+            {
+                <div class="cart-item">
+                    <div class="cart-item__inner">
+                        <div class="cart-item__media">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" class="cart-item__image" alt="@item.ProductName" />
+                            }
+                            else
+                            {
+                                <div class="cart-item__image bg-light"></div>
+                            }
+                        </div>
+                        <div class="cart-item__info">
+                            <p class="cart-item__title mb-1">@item.ProductName</p>
+                            <p class="cart-item__meta mb-0">
+                                <span class="badge bg-light text-dark border me-1">@item.UnitName (@item.UnitSymbol)</span>
+                                @CurrencyContext.FormatFromBase(item.UnitPrice) each &middot; @item.AvailableStock in stock
+                            </p>
+                        </div>
+                        <div class="cart-item__qty">
+                            <form asp-action="Update" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                <div class="qty-controls flex-grow-1">
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="@item.AvailableStock"
+                                           class="form-control form-control-sm border-0 w-100" style="min-width:3.5rem" />
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-dark flex-shrink-0">Update</button>
+                            </form>
+                        </div>
+                        <div class="cart-item__total">
+                            <p class="fw-bold mb-2 mb-md-0">@CurrencyContext.FormatFromBase(item.LineTotal)</p>
+                            <form asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="cart-summary-card">
+                <h4 class="h6 fw-bold mb-3">Order summary</h4>
+                @foreach (var item in Model)
+                {
+                    <div class="d-flex justify-content-between small mb-2 text-muted gap-2">
+                        <span class="text-truncate">@item.ProductName (@item.UnitSymbol) × @item.Quantity</span>
+                        <span class="flex-shrink-0">@CurrencyContext.FormatFromBase(item.LineTotal)</span>
+                    </div>
+                }
+                <div class="total-row">
+                    <span>Total</span>
+                    <span>@CurrencyContext.FormatFromBase(total)</span>
+                </div>
+                <a asp-controller="Checkout" asp-action="Index" class="btn btn-accent w-100 mt-3">Proceed to checkout</a>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,18 @@
+@model ScaleCart.Models.Entities.Category
+@{ ViewData["Title"] = "Edit Category"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="checkout-card">
+            <h4>Edit category</h4>
+            <form asp-area="Admin" asp-controller="Categories" asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <partial name="_CategoryForm" model="Model" />
+                <button type="submit" class="btn btn-primary">Update</button>
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="btn btn-outline-dark ms-1">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+

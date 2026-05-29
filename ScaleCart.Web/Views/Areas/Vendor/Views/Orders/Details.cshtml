@@ -1,0 +1,7 @@
+﻿@model ScaleCart.Models.DTOs.Orders.OrderDetailDto
+@{ ViewData["Title"]="Order"; }<h2>Order @Model.OrderNumber</h2><p>Status: @Model.Status</p>
+<table class="table"><thead><tr><th>Product</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+@foreach(var i in Model.Items){<tr><td>@i.ProductName</td><td>@i.Quantity</td><td>@i.LineTotal.ToString("C")</td></tr>}</tbody></table>
+<form asp-action="UpdateStatus" method="post" class="row g-2"><input type="hidden" name="id" value="@Model.Id"/>
+<select name="status" class="form-select col-md-4" asp-items="Html.GetEnumSelectList<ScaleCart.Models.Enums.OrderStatus>()"></select>
+<button class="btn btn-primary col-md-2">Update status</button></form>

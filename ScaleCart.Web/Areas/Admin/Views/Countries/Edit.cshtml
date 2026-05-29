@@ -1,0 +1,17 @@
+@model ScaleCart.Models.DTOs.Countries.CountryDto
+@{ ViewData["Title"] = "Edit Country"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="checkout-card">
+            <h4>Edit country</h4>
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <partial name="_CountryForm" model="Model" />
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a asp-action="Index" class="btn btn-outline-dark ms-1">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
